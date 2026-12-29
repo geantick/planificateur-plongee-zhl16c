@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b2239">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Plongée ZH-L16C">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>Planificateur de plongée — ZH-L16C / MADECO LIFRAS</title>
+<style>
+  :root{
+    --bg:#0b2239; --panel:#102f4d; --panel2:#0d2942; --ink:#e8f1f8; --muted:#9fb8cc;
+    --accent:#ffb454; --ok:#37c978; --warn:#ffb454; --err:#ff6b6b; --line:#1d4568;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,Segoe UI,Roboto,Arial,sans-serif;background:linear-gradient(180deg,#081b2e,#0b2239 40%,#0a2e4a);color:var(--ink)}
+  header{max-width:1180px;margin:0 auto;padding:26px 18px 8px}
+  h1{margin:0 0 6px;font-size:1.65rem}
+  header p{margin:0;color:var(--muted);max-width:900px}
+  .warnbox{max-width:1180px;margin:14px auto 0;padding:0 18px}
+  .warnbox div{background:#3a2a12;border:1px solid #8a6420;color:#ffd9a0;border-radius:10px;padding:10px 14px;font-size:.92rem}
+  main{max-width:1180px;margin:0 auto;padding:16px 18px 30px;display:grid;grid-template-columns:400px 1fr;gap:18px;align-items:start}
+  @media (max-width:920px){main{grid-template-columns:1fr}}
+  section.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin-bottom:16px}
+  section.card h2{margin:0 0 12px;font-size:1.08rem;color:var(--accent)}
+  label{display:block;font-size:.85rem;color:var(--muted);margin:10px 0 4px}
+  input[type=number],input[type=text],select{width:100%;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:1rem}
+  input[type=range]{width:100%}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  .chk{display:flex;gap:8px;align-items:flex-start;margin:10px 0;font-size:.92rem}
+  .chk input{margin-top:3px;width:17px;height:17px}
+  .chk small{display:block;color:var(--muted)}
+  button{background:var(--accent);color:#231600;border:0;border-radius:9px;padding:10px 16px;font-weight:700;cursor:pointer;font-size:1rem}
+  button.secondary{background:transparent;color:var(--accent);border:1px solid var(--accent);font-weight:600}
+  button.small{padding:5px 10px;font-size:.85rem}
+  .segrow{display:grid;gap:8px;margin-bottom:8px;align-items:end}
+  .segrow{grid-template-columns:1fr 1fr auto}
+  .prevrow{border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:10px;margin-bottom:12px}
+  .prev-head{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end}
+  .prev-sub{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}
+  .prev-head>*,.prev-sub>*,.pv-segrow>*{min-width:0}
+  .prevrow input[type=number]{-moz-appearance:textfield;appearance:textfield;padding:7px 8px}
+  .prevrow input::-webkit-outer-spin-button,.prevrow input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .prevrow select{padding:7px 8px;text-overflow:ellipsis}
+  .pv-segs{margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
+  .pv-segrow{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end;margin-bottom:8px}
+  .hint{font-size:.82rem;color:var(--muted);margin-top:6px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+  .stat{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px}
+  .stat .v{font-size:1.5rem;font-weight:800}
+  .stat.bad{border-color:#c33;background:#3a1414}
+  .stat.bad .v{color:#ff6b6b}
+  .stat.bad .k{color:#ffb3b3}
+  .stat.warn{border-color:#8a6420}
+  .stat.warn .v{color:var(--warn)}
+  .badtext{color:#ff6b6b;font-weight:700}
+  .warntext{color:var(--warn);font-weight:700}
+  .legend-warn{background:#3d2c12;border:1px solid #8a6420;border-radius:10px;padding:8px 12px;margin-bottom:12px;font-size:.92rem}
+  .legend-bad{background:#3d1717;border:1px solid #8a3434;border-radius:10px;padding:8px 12px;margin-bottom:12px;font-size:.92rem}
+  .stat .k{font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+  .stops{font-size:1.05rem;line-height:1.55}
+  .stops b{color:var(--accent)}
+  .barwrap{background:var(--panel2);border:1px solid var(--line);border-radius:10px;height:22px;overflow:hidden;margin:8px 0}
+  .bar{height:100%;transition:width .3s}
+  table{width:100%;border-collapse:collapse;font-size:.92rem}
+  td,th{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left}
+  td.pts{text-align:right;font-weight:700}
+  .alert{border-radius:10px;padding:10px 12px;margin:8px 0;font-size:.93rem;border:1px solid}
+  .alert.erreur{background:#3d1717;border-color:#8a3434}
+  .alert.attention{background:#3d2c12;border-color:#8a6420}
+  .alert.info{background:#12314d;border-color:#2a5d8a}
+  .alert .ref{font-weight:700;opacity:.85}
+  .suggested{background:#12351f;border:1px solid #2b7a45;border-radius:12px;padding:14px}
+  .suggested h3{margin:0 0 6px;color:#7fe0a8}
+  .badge{display:inline-block;border-radius:999px;padding:2px 10px;font-weight:700;font-size:.85rem}
+  .b-faible{background:#14532d;color:#b7f4cf}.b-modere{background:#7a5410;color:#ffe2b0}
+  .b-eleve{background:#8a2f16;color:#ffd2c2}.b-critique{background:#7f1d1d;color:#fecaca}
+  details{margin-top:10px} summary{cursor:pointer;color:var(--accent)}
+  .mono{font-family:ui-monospace,Consolas,monospace;font-size:.82rem;word-break:break-all}
+  footer{max-width:1180px;margin:0 auto;padding:0 18px 30px;color:var(--muted);font-size:.9rem}
+  footer a{color:var(--accent)}
+  /* --- Onglets v1.1 (hybride : saisie à gauche, résultat principal toujours visible à droite) --- */
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+  .tab-btn{background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-weight:650;white-space:nowrap;font-size:.92rem}
+  .tab-btn:hover{color:var(--ink)}
+  .tab-btn[aria-selected="true"]{background:var(--accent);color:#231600;border-color:var(--accent)}
+  .tab-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .tab-panel[hidden]{display:none!important}
+  .tab-badge{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;margin-left:6px;border-radius:999px;background:#6b4d12;color:#ffe2b0;font-size:.75rem;font-weight:800;vertical-align:middle}
+  .tab-badge.dot{min-width:12px;width:12px;height:12px;padding:0}
+  .tab-badge[hidden]{display:none!important}
+  .ver-chip{display:inline-block;vertical-align:middle;background:var(--accent);color:#231600;border-radius:999px;padding:2px 10px;font-size:.72rem;font-weight:800;margin-left:8px}
+  #mobileBar{display:none}
+  @media (max-width:920px){
+    body{padding-bottom:74px}
+    #mobileBar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:60;align-items:center;justify-content:space-between;gap:10px;background:#0d2942;border-top:1px solid var(--line);padding:10px 12px;box-shadow:0 -4px 18px rgba(0,0,0,.35)}
+    #mobileBarText{font-size:.88rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  }
+  @media print{
+    body{background:#fff;color:#000}
+    .tabs,#mobileBar,#installWrap{display:none!important}
+    .tab-panel{display:block!important}
+    section.card,.stat{border-color:#bbb;background:#fff}
+    header p,.hint,label{color:#444}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>🤿 Planificateur de plongée <span class="ver-chip">v1.1</span></h1>
+  <p>Algorithme <b>Bühlmann ZH-L16C + Gradient Factors</b> (défaut GF 85/85, MADECO LIFRAS 2025), plongées
+  répétitives simulées compartiment par compartiment, et couche de risque <b>froid / fatigue / plongées
+  successives</b> traduite en marges opérationnelles. Planification uniquement — en plongée, votre ordinateur et votre formation priment.</p>
+</header>
+<div class="warnbox"><div>⚠ Outil éducatif de préparation. Il ne remplace ni un ordinateur de plongée validé, ni les tables de votre formation,
+ni l’avis d’un moniteur ou d’un médecin. Le froid et la fatigue ne sont <b>pas</b> modélisés par ZH-L16 : le score affiché est une
+heuristique transparente (détail des points), pas une probabilité d’accident.</div>
+  <div id="installWrap" style="display:none;margin-top:10px"><button type="button" id="installBtn">📲 Installer l’application sur ce téléphone (Android)</button>
+  <span class="hint" style="margin-left:8px">PWA : icône sur l’écran d’accueil, fonctionnement hors-ligne après première ouverture (page servie en HTTPS).</span></div>
+</div>
+
+<main>
+  <div>
+    <div class="tabs" role="tablist" aria-label="Paramètres de la plongée">
+      <button type="button" class="tab-btn" role="tab" id="tab-profile" aria-controls="panel-profile" aria-selected="true" data-tabgroup="left" data-target="panel-profile">Plongée</button>
+      <button type="button" class="tab-btn" role="tab" id="tab-prev" aria-controls="panel-prev" aria-selected="false" tabindex="-1" data-tabgroup="left" data-target="panel-prev">Précédentes<span class="tab-badge" id="badgePrev">1</span></button>
+      <button type="button" class="tab-btn" role="tab" id="tab-state" aria-controls="panel-state" aria-selected="false" tabindex="-1" data-tabgroup="left" data-target="panel-state" title="État &amp; conditions (froid, fatigue)">État<span class="tab-badge dot" id="badgeRisk" title="Niveau de risque froid/fatigue"></span></button>
+      <button type="button" class="tab-btn" role="tab" id="tab-day" aria-controls="panel-day" aria-selected="false" tabindex="-1" data-tabgroup="left" data-target="panel-day" title="Journée de plongée (règles LIFRAS)">Journée<span class="tab-badge" id="badgeDay" hidden>!</span></button>
+    </div>
+    <section class="card tab-panel" id="panel-profile" role="tabpanel" aria-labelledby="tab-profile">
+      <h2>Profil de plongée</h2>
+      <label>Type de profil</label>
+      <select id="mode">
+        <option value="carre">Carré (profondeur max puis fond)</option>
+        <option value="multiniveaux">Multiniveaux / tombant</option>
+      </select>
+      <div id="carreFields">
+        <div class="row">
+          <div><label>Profondeur max (m)</label><input type="number" id="depth" value="30" min="0" max="80" step="1"></div>
+          <div><label>Temps de fond (min, hors descente)</label><input type="number" id="bottom" value="40" min="0" step="1"></div>
+        </div>
+      </div>
+      <div id="multiFields" style="display:none">
+        <div id="segRows"></div>
+        <button type="button" class="secondary small" id="addSeg">+ segment</button>
+        <div class="hint">Segments dans l’ordre de la plongée. MADECO §5.1 : profondeur max en début de plongée, pas de redescente en fin de plongée, éviter les « yoyos ».</div>
+      </div>
+      <label>Gaz de fond</label>
+      <select id="gas">
+        <optgroup label="Air &amp; nitrox">
+          <option value="air">Air</option>
+          <option value="ean28">Nitrox EAN28</option>
+          <option value="ean32">Nitrox EAN32</option>
+          <option value="ean36">Nitrox EAN36</option>
+          <option value="ean40">Nitrox EAN40</option>
+          <option value="custom">Personnalisé…</option>
+        </optgroup>
+        <optgroup label="Trimix (formation requise, hors domaine MADECO)">
+          <option value="tx21-35">Trimix 21/35</option>
+          <option value="tx18-45">Trimix 18/45</option>
+          <option value="tx15-60">Trimix 15/60</option>
+          <option value="tx12-70">Trimix 12/70 (hypoxique en surface)</option>
+        </optgroup>
+        <optgroup label="Héliox (formation requise)">
+          <option value="heliox21">Héliox 21/79</option>
+          <option value="heliox18">Héliox 18/82</option>
+          <option value="heliox16">Héliox 16/84</option>
+        </optgroup>
+      </select>
+      <div id="customFo2Wrap" style="display:none">
+        <div class="row">
+          <div><label>O2 (%)</label><input type="number" id="customFo2" value="28" min="1" max="100" step="1"></div>
+          <div><label>He (%)</label><input type="number" id="customFhe" value="0" min="0" max="99" step="1"></div>
+        </div>
+      </div>
+      <label>Gaz de décompression (optionnel)</label>
+      <select id="decoGas">
+        <option value="none">Aucun (paliers sur le gaz de fond)</option>
+        <option value="ean36">Nitrox EAN36</option>
+        <option value="ean50">Nitrox EAN50</option>
+        <option value="ean80">Nitrox EAN80</option>
+        <option value="oxygen">Oxygène pur</option>
+        <option value="custom">Personnalisé…</option>
+      </select>
+      <div id="decoCustomWrap" style="display:none">
+        <div class="row">
+          <div><label>O2 déco (%)</label><input type="number" id="decoFo2" value="50" min="1" max="100" step="1"></div>
+          <div><label>He déco (%)</label><input type="number" id="decoFhe" value="0" min="0" max="99" step="1"></div>
+        </div>
+      </div>
+      <div class="row">
+        <div><label>PpO2 max de bascule déco (bar)</label><input type="number" id="decoPpLimit" value="1.6" min="0.1" max="2" step="0.1"></div>
+        <div></div>
+      </div>
+      <div class="hint">Bascule automatique à la profondeur où la PpO2 du gaz de déco atteint la limite. Nitrox confirmé requis pour les gaz suroxygénés en déco (MADECO §2.1.7). Trimix/héliox : hors domaine MADECO air/nitrox.</div>
+      <div class="row">
+        <div><label>GF bas (%)</label><input type="number" id="gfLow" value="85" min="1" max="100" step="1"></div>
+        <div><label>GF haut (%)</label><input type="number" id="gfHigh" value="85" min="1" max="100" step="1"></div>
+      </div>
+      <div class="hint">MADECO §4.1.3 : GF bas = GF haut entre 85 % et 90 %. Paliers profonds/départs personnalisés désactivés (§4.1.1-4.1.2).</div>
+      <div class="row">
+        <div><label>Vitesse descente (m/min)</label><input type="number" id="descentRate" value="18" min="1" step="1"></div>
+        <div><label>Vitesse remontée (m/min)</label><input type="number" id="ascentRate" value="10" min="1" step="1"></div>
+      </div>
+      <label class="chk"><input type="checkbox" id="slowLast3" checked><span>Ralentir les 3 derniers mètres<small>Recommandé MADECO §5.1</small></span></label>
+      <label class="chk"><input type="checkbox" id="safetyStop" checked><span>Palier de sécurité 5 min à 5 m (NoDeco)<small>MADECO §4.1.4/§5.1 — en déco, le dernier palier est prolongé de 5 min</small></span></label>
+    </section>
+
+    <section class="card tab-panel" id="panel-prev" role="tabpanel" aria-labelledby="tab-prev" hidden>
+      <h2>Plongées précédentes (répétitives)</h2>
+      <div id="prevRows"></div>
+      <button type="button" class="secondary small" id="addPrev">+ plongée précédente</button>
+      <div class="hint">Chaque plongée précédente est simulée avec les mêmes réglages, suivie de son intervalle de surface.
+      Saisissez-les **par ordre chronologique** (la plus ancienne en premier) : le programme simule la chaîne dans l’ordre des lignes.
+      Choisissez <b>Multiniveaux</b> pour une plongée précédente étagée (segments dans l’ordre, profondeur max en début de plongée).
+      L’intervalle « ensuite » de la dernière ligne = intervalle avant la plongée planifiée (ex. 840 min = lendemain : sortie de l’eau la veille → mise à l’eau du lendemain).
+      Les tissus résiduels (compartiments lents) réduisent la NDL et allongent les paliers des plongées suivantes.</div>
+    </section>
+
+    <section class="card tab-panel" id="panel-state" role="tabpanel" aria-labelledby="tab-state" hidden>
+      <h2>État &amp; conditions (froid, fatigue)</h2>
+      <div class="row">
+        <div><label>Température de l’eau (°C)</label><input type="number" id="waterTemp" value="12" step="1"></div>
+        <div><label>Protection thermique</label>
+          <select id="suit">
+            <option value="etanche">Étanché bien ajusté + sous-vêtements</option>
+            <option value="humide7">Humide 7 mm + gants/capuche</option>
+            <option value="humide5" selected>Humide 5 mm</option>
+            <option value="humide_fine">Humide fine / peu couvrante</option>
+            <option value="inadaptée">Inadaptée</option>
+          </select>
+        </div>
+      </div>
+      <label class="chk"><input type="checkbox" id="coldPrev"><span>Froid ressenti à la plongée précédente<small>MADECO §6.5 : est-il raisonnable de replonger, et avec décompression ?</small></span></label>
+      <label class="chk"><input type="checkbox" id="coldSeverePrev"><span>Frissons persistants / claquement de dents à la sortie précédente</span></label>
+      <label>Sommeil nuit précédente (h) : <b id="sleepVal">7.5</b></label>
+      <input type="range" id="sleep" min="0" max="12" step="0.5" value="7.5">
+      <label>Fatigue ressentie : <b id="fatigueVal">3</b>/10</label>
+      <input type="range" id="fatigue" min="0" max="10" step="1" value="3">
+      <label>Stress : <b id="stressVal">2</b>/10</label>
+      <input type="range" id="stress" min="0" max="10" step="1" value="2">
+      <label>Effort / courant</label>
+      <select id="effort"><option value="faible">Faible</option><option value="modere" selected>Modéré</option><option value="fort">Fort</option></select>
+      <label class="chk"><input type="checkbox" id="hydration" checked><span>Hydratation correcte</span></label>
+      <label class="chk"><input type="checkbox" id="unwell"><span>Je ne me sens pas bien (malaise, maladie…)</span></label>
+    </section>
+
+    <section class="card tab-panel" id="panel-day" role="tabpanel" aria-labelledby="tab-day" hidden>
+      <h2>Journée de plongée (règles LIFRAS)</h2>
+      <div><label>Date/heure de la plongée planifiée (optionnel)</label><input type="datetime-local" id="planDateTime">
+      <div class="hint">Avec les dates/heures des plongées précédentes : intervalles de surface et compteurs calendaires automatiques.</div></div>
+      <div class="row3">
+        <div><label>Plongées déjà faites aujourd’hui</label><input type="number" id="divesToday" value="0" min="0" step="1"></div>
+        <div><label>dont à décompression</label><input type="number" id="decoToday" value="0" min="0" step="1"></div>
+        <div><label>Jours consécutifs</label><input type="number" id="consecDays" value="1" min="1" step="1"><div class="hint" id="consecHint"></div></div>
+      </div>
+      <div class="row">
+        <div><label>Heures depuis dernière plongée d’hier (si applicable)</label><input type="number" id="hoursYesterday" min="0" step="0.5" placeholder="—"></div>
+        <div><label>SI avant cette plongée, min (si pas de chaîne détaillée)</label><input type="number" id="siSinceLast" min="0" step="1" placeholder="—"></div>
+      </div>
+      <div><label>TTS max du binôme à ce profil (min, optionnel)</label><input type="number" id="buddyTts" min="0" step="1" placeholder="—"></div>
+      <label class="chk"><input type="checkbox" id="intensive"><span>Stage / séjour de plongée intensive<small>SI mini 4 h avant une successive à déco (MADECO §5.2)</small></span></label>
+      <label class="chk"><input type="checkbox" id="computerChanged"><span>Ordinateur changé il y a moins de 24 h<small>MADECO §6.2 : attendre 24 h</small></span></label>
+      <div class="row">
+        <div><label>Bouteille (L)</label><input type="number" id="tankL" value="12" min="1" step="0.5"></div>
+        <div><label>Pression départ (bar)</label><input type="number" id="tankStart" value="200" min="1" step="1"></div>
+      </div>
+      <div class="row">
+        <div><label>RMV surface (L/min)</label><input type="number" id="rmv" value="15" min="1" step="1"></div>
+        <div><label>Réserve fin de plongée (bar)</label><input type="number" id="reserve" value="50" min="0" step="5"></div>
+      </div>
+      <div class="row">
+        <div><label>TTS max de base (min)</label><input type="number" id="ttsCap" value="25" min="1" step="1"></div>
+        <div><label>Marge NDL de base (min)</label><input type="number" id="ndlMargin" value="5" min="0" step="1"></div>
+      </div>
+      <div class="hint">Valeurs MADECO : TTS ≤ 25 min et ≤ 60 m (§3.2), NDL dynamique ≥ 5 min (§4.3.1). Modifiables pour un cadrage moniteur explicite.
+      Plongées déjà faites et à décompression aujourd’hui sont **déduits automatiquement** de la chaîne des plongées précédentes (onglet Précédentes) et redescendent si vous supprimez une ligne ; sans chaîne détaillée, ils restent saisissables. Les jours consécutifs restent une saisie manuelle — le programme retient le maximum entre votre valeur et le nombre de jours présents dans la chaîne.</div>
+    </section>
+  </div>
+
+  <div>
+    <section class="card" id="resultCard">
+      <h2>Résultat du plan demandé</h2>
+      <div id="results">—</div>
+    </section>
+    <div class="tabs" role="tablist" aria-label="Détails du résultat">
+      <button type="button" class="tab-btn" role="tab" id="tab-gaz" aria-controls="panel-gaz" aria-selected="true" data-tabgroup="right" data-target="panel-gaz">Gaz &amp; risques<span class="tab-badge dot" id="badgeGaz" hidden></span></button>
+      <button type="button" class="tab-btn" role="tab" id="tab-risk" aria-controls="panel-risk" aria-selected="false" tabindex="-1" data-tabgroup="right" data-target="panel-risk">Risque froid/fatigue<span class="tab-badge dot" id="badgeRiskTab"></span></button>
+      <button type="button" class="tab-btn" role="tab" id="tab-alerts" aria-controls="panel-alerts" aria-selected="false" tabindex="-1" data-tabgroup="right" data-target="panel-alerts">Alertes<span class="tab-badge" id="badgeAlerts" hidden>0</span></button>
+    </div>
+    <section class="card tab-panel" id="panel-gaz" role="tabpanel" aria-labelledby="tab-gaz">
+      <h2>Gaz — risques spécifiques</h2>
+      <div id="gasResults">—</div>
+    </section>
+    <section class="card tab-panel" id="panel-risk" role="tabpanel" aria-labelledby="tab-risk" hidden>
+      <h2>Risque froid / fatigue &amp; politique appliquée</h2>
+      <div id="riskResults">—</div>
+    </section>
+    <section class="card tab-panel" id="panel-alerts" role="tabpanel" aria-labelledby="tab-alerts" hidden>
+      <h2>Alertes LIFRAS / MADECO</h2>
+      <div id="alertResults">—</div>
+      <p class="hint" style="margin-top:12px"><button type="button" onclick="window.print()">🖨 Imprimer / enregistrer le plan</button></p>
+    </section>
+  </div>
+</main>
+
+<div id="mobileBar" role="status" aria-label="Résumé du plan">
+  <span id="mobileBarText">—</span>
+  <button type="button" class="small" id="mobileBarBtn">Résultats ↓</button>
+</div>
+
+<footer>
+  Références : <a href="https://nemodiving.be/images/documents/madeco.pdf" target="_blank" rel="noopener">MADECO — Commission de l’Enseignement LIFRAS, édition 2025 (PDF)</a> ·
+  Bühlmann ZH-L16C (Baker, d’après Bühlmann 1995) · Équation de Schreiner · Gradient Factors.
+  Moteur : paliers par tranches de 3 m, minutes entières ; TTS = remontée + paliers obligatoires (hors palier de sécurité/prolongement, affichés séparément) ;
+  gaz de fond pendant les paliers sauf bascule déco indiquée. Tester aussi la version ligne de commande (<span class="mono">planner.py</span>) fournie avec cette page.<br><br>
+  <b>📲 Android (application installable)</b> : hébergez ce dossier en HTTPS (ex. GitHub Pages), ouvrez-le dans Chrome sur le téléphone,
+  puis « Installer l’application » (bouton ci-dessus ou menu ⋮ de Chrome). L’app fonctionne ensuite hors-ligne. Voir aussi le fichier
+  <span class="mono">PARTAGE.md</span> (APK, exécutable Windows, fichier HTML unique à envoyer).
+</footer>
+
+<script src="planner.js"></script>
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const num = (id, def) => { const v = parseFloat($(id).value); return isFinite(v) ? v : def; };
+  const optNum = id => { const t = $(id).value.trim(); return t === '' ? null : parseFloat(t); };
+
+  // Lignes dynamiques
+  function addSeg(depth, mins){
+    const row = document.createElement('div'); row.className = 'segrow';
+    row.innerHTML = '<div><label>Profondeur (m)</label><input type="number" class="seg-d" value="'+depth+'"></div>'+
+      '<div><label>Minutes à cette profondeur</label><input type="number" class="seg-m" value="'+mins+'"></div>'+
+      '<button type="button" class="secondary small seg-del">✕</button>';
+    row.querySelector('.seg-del').onclick = () => { row.remove(); refresh(); };
+    $('segRows').appendChild(row);
+  }
+  function addPrevSeg(row, depth, mins){
+    const seg = document.createElement('div'); seg.className = 'pv-segrow';
+    seg.innerHTML = '<div><label>Profondeur (m)</label><input type="number" class="pvs-d" value="'+depth+'"></div>'+
+      '<div><label>Minutes à cette profondeur</label><input type="number" class="pvs-m" value="'+mins+'"></div>'+
+      '<button type="button" class="secondary small pvs-del">✕</button>';
+    seg.querySelector('.pvs-del').onclick = () => { seg.remove(); refresh(); };
+    row.querySelector('.pv-segs-list').appendChild(seg);
+  }
+  function addPrev(depth, bottom, si){
+    const row = document.createElement('div'); row.className = 'prevrow';
+    row.innerHTML =
+      '<div class="prev-head">'+
+      '<div><label>Type</label><select class="pv-type"><option value="carre">Carré</option><option value="multi">Multiniveaux</option></select></div>'+
+      '<div><label>Gaz</label><select class="pv-gas"><option value="air">Air</option><option value="ean32">EAN32</option><option value="ean36">EAN36</option><option value="tx21-35">Tx21/35</option><option value="tx18-45">Tx18/45</option></select></div>'+
+      '<button type="button" class="secondary small pv-del">✕</button>'+
+      '</div>'+
+      '<div class="prev-sub">'+
+      '<div class="pv-square"><label>Profondeur (m)</label><input type="number" class="pv-d" value="'+depth+'"></div>'+
+      '<div class="pv-square"><label>Temps de fond (min)</label><input type="number" class="pv-b" value="'+bottom+'"></div>'+
+      '<div><label>SI ensuite (min)</label><input type="number" class="pv-si" value="'+si+'"></div>'+
+      '</div>'+
+      '<div style="margin-top:8px"><label>Mise à l’eau (date/heure, optionnel)</label><input type="datetime-local" class="pv-dt"><div class="hint pv-exit"></div></div>'+
+      '<div class="pv-segs" style="display:none"><div class="pv-segs-list"></div>'+
+      '<button type="button" class="secondary small pv-addseg">+ segment</button>'+
+      ' <span class="hint">Segments dans l’ordre de la plongée précédente.</span></div>';
+    row.querySelector('.pv-del').onclick = () => { row.remove(); refresh(); };
+    row.querySelector('.pv-addseg').onclick = () => { addPrevSeg(row, 20, 10); refresh(); };
+    const typeSel = row.querySelector('.pv-type');
+    const applyType = () => {
+      const multi = typeSel.value === 'multi';
+      row.querySelectorAll('.pv-square').forEach(el => { el.style.display = multi ? 'none' : ''; });
+      row.querySelector('.pv-segs').style.display = multi ? '' : 'none';
+    };
+    typeSel.addEventListener('change', () => { applyType(); refresh(); });
+    addPrevSeg(row, 20, 10);
+    applyType();
+    $('prevRows').appendChild(row);
+  }
+  addSeg(40,10); addSeg(30,15); addSeg(20,15);
+  // Aucune plongée précédente par défaut : la page démarre sur un état vierge
+  // (une ligne d'exemple recréée à chaque rechargement faisait revenir
+  // compteurs et SI malgré leur suppression par l'utilisateur).
+  $('addSeg').onclick = () => { addSeg(20,10); refresh(); };
+  $('addPrev').onclick = () => { addPrev(25, 30, 120); refresh(); };
+
+  $('mode').addEventListener('change', () => {
+    const multi = $('mode').value === 'multiniveaux';
+    $('carreFields').style.display = multi ? 'none' : '';
+    $('multiFields').style.display = multi ? '' : 'none';
+    refresh();
+  });
+  $('gas').addEventListener('change', () => {
+    $('customFo2Wrap').style.display = $('gas').value === 'custom' ? '' : 'none'; refresh();
+  });
+  $('decoGas').addEventListener('change', () => {
+    $('decoCustomWrap').style.display = $('decoGas').value === 'custom' ? '' : 'none'; refresh();
+  });
+  for (const id of ['sleep','fatigue','stress']) {
+    $(id).addEventListener('input', () => { $(id+'Val').textContent = $(id).value; });
+  }
+
+  function collect(){
+    const mode = $('mode').value;
+    const segments = [...document.querySelectorAll('.segrow')].map(r => [parseFloat(r.querySelector('.seg-d').value)||0, parseFloat(r.querySelector('.seg-m').value)||0]);
+    const prevDives = [...document.querySelectorAll('.prevrow')].map(r => {
+      const base = {
+        siAfterMin: parseFloat(r.querySelector('.pv-si').value)||0,
+        gas: r.querySelector('.pv-gas').value,
+        startDatetime: r.querySelector('.pv-dt')?.value || null
+      };
+      if (r.querySelector('.pv-type') && r.querySelector('.pv-type').value === 'multi') {
+        const segs = [...r.querySelectorAll('.pv-segrow')].map(s => [parseFloat(s.querySelector('.pvs-d').value)||0, parseFloat(s.querySelector('.pvs-m').value)||0]);
+        if (segs.length) return { ...base, segments: segs };
+      }
+      return { ...base,
+        depth: parseFloat(r.querySelector('.pv-d').value)||0,
+        bottomMin: parseFloat(r.querySelector('.pv-b').value)||0
+      };
+    });
+    const bottomGas = $('gas').value === 'custom'
+      ? makeGas('Personnalisé', num('customFo2',28)/100, num('customFhe',0)/100)
+      : $('gas').value;
+    let decoGas = null;
+    if ($('decoGas').value === 'custom') {
+      decoGas = makeGas('Déco personnalisé', num('decoFo2',50)/100, num('decoFhe',0)/100);
+    } else if ($('decoGas').value !== 'none') {
+      decoGas = $('decoGas').value;
+    }
+    return {
+      mode, segments, depth: num('depth',30), bottomMin: num('bottom',40),
+      gas: bottomGas, decoGas, decoPpLimit: num('decoPpLimit',1.6),
+      gfLow: num('gfLow',85), gfHigh: num('gfHigh',85),
+      descentRate: num('descentRate',18), ascentRate: num('ascentRate',10),
+      slowLast3: $('slowLast3').checked, safetyStop: $('safetyStop').checked,
+      prevDives,
+      waterTempC: num('waterTemp',12), suit: $('suit').value,
+      coldPrevious: $('coldPrev').checked, coldSeverePrevious: $('coldSeverePrev').checked,
+      sleepHours: num('sleep',7.5), fatigue: num('fatigue',3), stress: num('stress',3),
+      hydrationOk: $('hydration').checked, unwell: $('unwell').checked, effort: $('effort').value,
+      divesTodayDone: Math.round(num('divesToday',0)), decoTodayDone: Math.round(num('decoToday',0)),
+      consecutiveDays: Math.round(num('consecDays',1)), intensiveStage: $('intensive').checked,
+      computerChangedLt24h: $('computerChanged').checked,
+      hoursSinceLastYesterday: optNum('hoursYesterday'), siSinceLastMin: optNum('siSinceLast'),
+      buddyTtsMax: optNum('buddyTts'),
+      tankLitres: num('tankL',12), tankStartBar: num('tankStart',200), rmvLMin: num('rmv',15), reserveBar: num('reserve',50),
+      ttsCapBase: num('ttsCap',25), ndlMarginBase: num('ndlMargin',5),
+      planDatetime: $('planDateTime').value || null,
+    };
+  }
+
+  const fmtDTFR = (iso) => {
+    if (!iso) return '';
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return iso;
+    const p2 = n => String(n).padStart(2,'0');
+    return `${p2(d.getDate())}/${p2(d.getMonth()+1)}/${d.getFullYear()} ${p2(d.getHours())}:${p2(d.getMinutes())}`;
+  };
+  const fmtStops = stops => stops && stops.length
+    ? stops.map(([d,m]) => '<b>'+d+' m × '+m+' min</b>').join('<br>') : 'Aucun palier obligatoire';
+
+  // --- Onglets v1.1 : deux groupes indépendants, état conservé pendant les recalculs
+  function activateTab(group, targetId, focus) {
+    document.querySelectorAll('[data-tabgroup="'+group+'"]').forEach(btn => {
+      const active = btn.dataset.target === targetId;
+      btn.setAttribute('aria-selected', active ? 'true' : 'false');
+      btn.tabIndex = active ? 0 : -1;
+      const panel = document.getElementById(btn.dataset.target);
+      if (panel) panel.hidden = !active;
+      if (active && focus) btn.focus();
+    });
+  }
+  document.querySelectorAll('[role="tab"][data-target]').forEach(btn => {
+    btn.addEventListener('click', () => activateTab(btn.dataset.tabgroup, btn.dataset.target, false));
+    btn.addEventListener('keydown', (e) => {
+      if (!['ArrowRight','ArrowLeft','Home','End'].includes(e.key)) return;
+      e.preventDefault();
+      const btns = [...document.querySelectorAll('[data-tabgroup="'+btn.dataset.tabgroup+'"]')];
+      let idx = btns.indexOf(btn);
+      if (e.key === 'ArrowRight') idx = (idx + 1) % btns.length;
+      if (e.key === 'ArrowLeft') idx = (idx - 1 + btns.length) % btns.length;
+      if (e.key === 'Home') idx = 0;
+      if (e.key === 'End') idx = btns.length - 1;
+      activateTab(btn.dataset.tabgroup, btns[idx].dataset.target, true);
+    });
+  });
+  $('mobileBarBtn').addEventListener('click', () => {
+    document.getElementById('resultCard').scrollIntoView({behavior:'smooth', block:'start'});
+  });
+
+  let lastPrevCount = 0;
+  function refresh(){
+    // Suppression de la dernière ligne précédente : les compteurs auto-remplis
+    // (restés dans les champs) sont remis à zéro avant le calcul, sinon ils
+    // survivent comme valeurs manuelles résiduelles.
+    const prevCountNow = document.querySelectorAll('.prevrow').length;
+    if (prevCountNow === 0 && lastPrevCount > 0) {
+      $('divesToday').value = 0;
+      $('decoToday').value = 0;
+      $('hoursYesterday').value = '';
+      $('siSinceLast').value = '';
+    }
+    lastPrevCount = prevCountNow;
+    const tissueWasOpen = !!document.getElementById('tissueDetails')?.open;
+    let p;
+    try { p = plan(collect()); }
+    catch(e){ $('results').innerHTML = '<span style="color:var(--err)">Erreur de calcul : '+e.message+'</span>'; return; }
+    // Compteurs de journée : remplissage automatique depuis la chaîne des
+    // plongées précédentes (lecture seule tant qu'une chaîne est présente,
+    // pour que la suppression d'une ligne les fasse redescendre).
+    if (p.dayCounters) {
+      const hasPrevRows = document.querySelectorAll('.prevrow').length > 0;
+      $('divesToday').value = p.dayCounters.divesTodayDone;
+      $('decoToday').value = p.dayCounters.decoTodayDone;
+      // Jours consécutifs : champ manuel jamais écrasé (la chaîne peut être
+      // partielle) ; on affiche seulement le nombre de jours déduit de la chaîne.
+      const consecHint = $('consecHint');
+      if (consecHint) consecHint.textContent = hasPrevRows ? (p.dayCounters.calendar && p.dayCounters.calendar.active ? ('Calendrier : ' + p.dayCounters.calendar.consecutiveDays + ' j — retenu : ' + p.dayCounters.consecutiveDays + ' j') : ('Chaîne : ' + p.dayCounters.derived.consecutiveDays + ' j — retenu : ' + p.dayCounters.consecutiveDays + ' j')) : '';
+      ['divesToday','decoToday'].forEach(id => {
+        $(id).readOnly = hasPrevRows;
+        $(id).title = hasPrevRows ? 'Automatique depuis les plongées précédentes' : 'Saisie manuelle (aucune plongée précédente détaillée)';
+      });
+      if (document.querySelectorAll('.prevrow').length) {
+        if (p.dayCounters.siSinceLastMin !== null && p.dayCounters.siSinceLastMin !== undefined) $('siSinceLast').value = p.dayCounters.siSinceLastMin;
+        $('hoursYesterday').value = p.dayCounters.hoursSinceLastYesterday === null || p.dayCounters.hoursSinceLastYesterday === undefined ? '' : Math.round(p.dayCounters.hoursSinceLastYesterday * 10) / 10;
+      }
+      // SI calculés depuis les dates/heures : affichage + sortie simulée par ligne précédente.
+      // Affichage cohérent à la minute : SI = mise à l'eau suivante − sortie affichée (tronquée à la minute).
+      const prevRowsEls = [...document.querySelectorAll('.prevrow')];
+      prevRowsEls.forEach((row, i) => {
+        const comp = (p.prevComputed || [])[i];
+        const siEl = row.querySelector('.pv-si');
+        const exitEl = row.querySelector('.pv-exit');
+        if (comp && comp.siComputed) {
+          const nextRaw = prevRowsEls[i + 1] ? prevRowsEls[i + 1].querySelector('.pv-dt').value : $('planDateTime').value;
+          const exitDisp = new Date(comp.exitDatetime);
+          const nextDT = nextRaw ? new Date(nextRaw) : null;
+          const rawDispSi = (nextDT && !isNaN(exitDisp.getTime())) ? Math.round((nextDT - exitDisp) / 60000) : Math.round(comp.siAfterMin);
+          const dispSi = Math.max(0, rawDispSi);
+          siEl.value = dispSi;
+          siEl.readOnly = true;
+          siEl.title = 'Calculé depuis les dates/heures';
+          if (exitEl) exitEl.textContent = 'Sortie simulée : ' + fmtDTFR(comp.exitDatetime) + ' · SI calculé : ' + dispSi + ' min' + (rawDispSi < 0 ? ' (négatif : dates désordonnées — remettez les lignes par ordre chronologique, voir les alertes)' : '');
+        } else {
+          siEl.readOnly = false;
+          siEl.title = '';
+          if (exitEl) exitEl.textContent = row.querySelector('.pv-dt').value ? 'Date isolée : le SI sera calculé quand la plongée suivante (ou la planifiée) sera aussi datée.' : '';
+        }
+      });
+      if (prevRowsEls.length) {
+        const lastComp = (p.prevComputed || [])[prevRowsEls.length - 1];
+        if (lastComp && lastComp.siComputed) $('siSinceLast').value = prevRowsEls[prevRowsEls.length - 1].querySelector('.pv-si').value;
+      }
+    }
+    const r = p.result;
+    // --- Badges des onglets + barre mobile de résumé
+    {
+      const prevCount = document.querySelectorAll('.prevrow').length;
+      const bp = $('badgePrev'); bp.textContent = prevCount; bp.hidden = prevCount === 0;
+      const riskColor = {faible:'#37c978', modere:'#ffb454', eleve:'#ff6b6b', critique:'#ff3b3b'}[p.risk.level] || '#ffb454';
+      ['badgeRisk','badgeRiskTab'].forEach(id => { const el = $(id); if (el) { el.hidden = false; el.style.background = riskColor; el.title = 'Risque froid/fatigue : ' + p.risk.levelLabel; } });
+      const gasLvl = p.gas.risks.some(x => x.level === 'erreur') ? 'erreur' : p.gas.risks.some(x => x.level === 'attention') ? 'attention' : null;
+      const bgz = $('badgeGaz'); bgz.hidden = !gasLvl; if (gasLvl) bgz.style.background = gasLvl === 'erreur' ? '#ff3b3b' : '#ffb454';
+      const dayAlerts = p.alerts.filter(a => a.severity !== 'info' && /§5\.2|§6\.2|§4\.2|autonomie/.test(a.ref));
+      const bd = $('badgeDay'); bd.hidden = !dayAlerts.length;
+      if (dayAlerts.length) { bd.textContent = dayAlerts.length; bd.style.background = dayAlerts.some(a => a.severity === 'erreur') ? '#ff3b3b' : '#ffb454'; bd.style.color = dayAlerts.some(a => a.severity === 'erreur') ? '#fff' : '#231600'; }
+      const ba = $('badgeAlerts'); ba.hidden = !p.alerts.length; ba.textContent = p.alerts.length;
+      if (p.alerts.length) ba.style.background = p.alerts.some(a => a.severity === 'erreur') ? '#ff3b3b' : '#6b4d12';
+      $('mobileBarText').textContent = 'TTS ' + r.ttsMandatoryMin.toFixed(1) + ' min · ' +
+        (p.isDeco ? 'paliers ' + r.stopsDisplay.map(x => x[0] + ' m×' + x[1]).join(', ') : 'NoDeco') +
+        (p.alerts.length ? ' · ⚠ ' + p.alerts.length + ' alerte(s)' : '');
+    }
+    // --- Seuils : limites dures (rouge) vs marges de prudence de la politique (orange)
+    const polR = p.policy;
+    const depthReq = p.requested.depth;
+    const ppBottom = p.gas.metrics ? p.gas.metrics.maxPpO2BottomBar : 0;
+    const reserveBar = p.gas.reserveBar ?? 50;
+    const ttsHard = r.ttsMandatoryMin > 25 || (!polR.decoAllowed && p.isDeco);
+    const ttsSoft = !ttsHard && polR.ttsCap > 0 && r.ttsMandatoryMin > polR.ttsCap;
+    const pressBad = p.gas.estimatedEndBar < reserveBar;
+    const depthHard = depthReq > 60 || (p.gas.bottomGas && p.gas.bottomGas.fo2Percent > 21 && depthReq > p.gas.mod14BarM);
+    const depthSoft = !depthHard && polR.depthCapM > 0 && depthReq > polR.depthCapM;
+    const ppo2Bad = ppBottom > 1.4;
+    const ndlRem = p.ndlRemainingAtEndMin;
+    const ndlMandatory = p.isDeco;
+    const ndlHard = ndlMandatory || (ndlRem !== null && ndlRem < 5);
+    const ndlSoft = !ndlHard && ndlRem !== null && ndlRem < polR.ndlMargin;
+    const hardBad = [], softBad = [];
+    if (ttsHard) hardBad.push('TTS ' + r.ttsMandatoryMin.toFixed(1) + ' min (domaine MADECO ≤ 25 min)');
+    else if (ttsSoft) softBad.push('TTS ' + r.ttsMandatoryMin.toFixed(1) + ' min > plafond de prudence ' + polR.ttsCap + ' min');
+    if (pressBad) hardBad.push('pression estimée ' + Math.max(0, p.gas.estimatedEndBar) + ' bar < réserve ' + reserveBar + ' bar');
+    if (depthHard) hardBad.push('profondeur ' + depthReq + ' m (domaine ≤ 60 m / MOD du gaz)');
+    else if (depthSoft) softBad.push('profondeur ' + depthReq + ' m > plafond conseillé ' + polR.depthCapM + ' m');
+    if (ppo2Bad) hardBad.push('PpO₂ au fond ' + ppBottom.toFixed(2) + ' bar > 1,4 bar');
+    if (ndlMandatory) hardBad.push('NDL épuisée (0 min) — palier obligatoire');
+    else if (ndlHard) hardBad.push('NDL restante ' + ndlRem + ' min < 5 min (marge MADECO §4.3.1)');
+    else if (ndlSoft) softBad.push('NDL restante ' + ndlRem + ' min < marge de prudence ' + polR.ndlMargin + ' min');
+    const bc = (h, s) => h ? ' bad' : s ? ' warn' : '';
+    const dot = (h, s) => h ? ' 🔴' : s ? ' 🟠' : '';
+    // --- Résultat principal
+    let html = '';
+    if (hardBad.length) html += '<div class="legend-bad">🔴 <b>Hors limites :</b> '+hardBad.join(' · ')+' — voir les alertes ci-dessous'+(p.suggested ? ' et le plan ajusté' : '')+'.</div>';
+    if (softBad.length) html += '<div class="legend-warn">🟠 <b>Hors marges de prudence (politique froid/fatigue) :</b> '+softBad.join(' · ')+' — le plan ajusté ci-dessous les respecte.</div>';
+    html += '<div class="cards">';
+    html += '<div class="stat"><div class="k">Temps total</div><div class="v">'+r.totalRuntimeMin.toFixed(1)+'</div><div class="k">min sous l’eau</div></div>';
+    html += '<div class="stat'+bc(ttsHard, ttsSoft)+'"'+(ttsHard||ttsSoft?' title="'+(ttsHard?'TTS hors limites dures : domaine MADECO ≤ 25 min':'TTS au-dessus du plafond de prudence de '+polR.ttsCap+' min (politique de risque)')+'"':'')+'><div class="k">TTS obligatoire'+dot(ttsHard, ttsSoft)+'</div><div class="v">'+r.ttsMandatoryMin.toFixed(1)+'</div><div class="k">min (remontée + paliers) · max '+(polR.ttsCap>0?polR.ttsCap:25)+'</div></div>';
+    html += '<div class="stat'+bc(depthHard, depthSoft)+'"'+(depthHard||depthSoft?' title="'+(depthHard?'Profondeur hors limites dures : domaine MADECO ≤ 60 m'+(p.gas.bottomGas && p.gas.bottomGas.fo2Percent>21 ? ', MOD 1,4 bar du gaz = '+p.gas.mod14BarM+' m' : ''):'Profondeur au-dessus du plafond conseillé de '+polR.depthCapM+' m (politique de risque)')+'"':'')+'><div class="k">Profondeur max prévue'+dot(depthHard, depthSoft)+'</div><div class="v">'+depthReq+' m</div><div class="k">max conseillée '+polR.depthCapM+' m</div></div>';
+    html += '<div class="stat'+bc(ppo2Bad, false)+'"'+(ppo2Bad?' title="PpO₂ au fond au-dessus de 1,4 bar (limite de travail). MOD 1,4 = '+p.gas.mod14BarM+' m"':'')+'><div class="k">PpO₂ au fond'+(ppo2Bad?' 🔴':'')+'</div><div class="v">'+ppBottom.toFixed(2)+' bar</div><div class="k">MOD 1,4 bar = '+p.gas.mod14BarM+' m</div></div>';
+    const ndlRemHtml = ndlRem === null ? '' : '<br>restante fin de fond : <b class="'+(ndlHard?'badtext':ndlSoft?'warntext':'')+'">'+ndlRem+' min</b>'+(ndlHard?' 🔴':ndlSoft?' 🟠':'')+(ndlMandatory?'<br><b class="badtext">NDL épuisée — palier obligatoire</b>':'');
+    const ndlTitle = ndlMandatory ? 'NDL épuisée : le calcul impose un palier obligatoire.' : (ndlHard||ndlSoft ? 'La valeur affichée est le temps de fond MAXIMAL sans palier. C’est la NDL RESTANTE en fin de fond qui est sous le seuil (MADECO : ≥ 5 min ; marge de prudence du plan : '+polR.ndlMargin+' min).' : '');
+    html += '<div class="stat"'+(ndlTitle?' title="'+ndlTitle+'"':'')+'><div class="k">NDL max au fond (carré)</div><div class="v">'+(p.ndlMaxBottomMinAtDepth!==null ? p.ndlMaxBottomMinAtDepth.toFixed(0)+' min' : '—')+'</div><div class="k">temps de fond max sans palier*'+ndlRemHtml+'</div></div>';
+    html += '<div class="stat'+bc(pressBad, false)+'"'+(pressBad?' title="Pression estimée en fin de plongée sous la réserve de '+reserveBar+' bar : TTS et réserve d’air incompatibles (MADECO §4.3.2)"':'')+'><div class="k">Pression estimée fin'+(pressBad?' 🔴':'')+'</div><div class="v">'+Math.max(0,p.gas.estimatedEndBar)+' bar</div><div class="k">conso. ≈ '+p.gas.consumedLitresSurface+' L surface · réserve '+reserveBar+' bar</div></div>';
+    html += '</div>';
+    html += '<div class="stops"'+(ttsHard?' style="color:#ffb3b3"':'')+'>';
+
+    if (r.stopsMandatory.length){
+      html += 'Paliers obligatoires :<br>'+fmtStops(r.stopsMandatory);
+      if (r.extendedLastStopMin) html += '<br><span class="hint">(le dernier palier sera prolongé de '+r.extendedLastStopMin+' min — MADECO §5.1)</span>';
+      html += '<br><br>Paliers à effectuer :<br>'+fmtStops(r.stopsDisplay);
+    } else if (r.safetyStopMin){
+      html += '✅ <b>Sans palier obligatoire.</b><br>Palier de sécurité : <b>'+r.safetyStopMin+' min à 5 m</b> (MADECO §4.1.4/§5.1).';
+    } else {
+      html += '✅ <b>Sans palier obligatoire</b> (palier de sécurité désactivé).';
+    }
+    html += '</div>';
+    html += '<p class="hint">Plafond en fin de fond : '+((r.ceilingAtBottomEndM > 0 && !polR.decoAllowed) ? '<span class="badtext">'+r.ceilingAtBottomEndM.toFixed(1)+' m 🔴</span>' : r.ceilingAtBottomEndM.toFixed(1)+' m')+' (compartiment '+r.leadingCompartment+') · '+
+      (p.isDeco ? 'Plongée à décompression' : 'Plongée NoDeco')+(p.isSuccessive ? ' · successive (résiduel simulé)' : '')+
+      ' · Vol/altitude après : <b>'+p.flightDelayHours+' h</b>'+(p.flightReadyDatetime ? ' (à partir du '+fmtDTFR(p.flightReadyDatetime)+')' : '')+' (MADECO §6.6).<br>*NDL max = temps de fond hors descente avant le 1er palier selon GF bas, état résiduel inclus.</p>';
+    html += '<p class="hint">Gaz de fond : <b>'+(p.gas.bottomGas ? p.gas.bottomGas.name : '?')+'</b> (O2 '+(p.gas.bottomGas?p.gas.bottomGas.fo2Percent:'?')+' %'+(p.gas.bottomGas && p.gas.bottomGas.fhePercent ? ', He '+p.gas.bottomGas.fhePercent+' %' : '')+')'+
+      (p.gas.decoGas ? ' · déco : <b>'+p.gas.decoGas.name+'</b>'+(p.gas.decoGasUsed ? ' (bascule utilisée vers '+p.gas.gasSwitchDepthM+' m)' : ' (bascule non utilisée sur ce profil)') : '')+'</p>';
+    if (p.prevResults.length) html += '<p class="hint">Plongées précédentes simulées : '+p.prevResults.length+' · <b>Sursaturation N2 résiduelle max au départ : +'+p.residualMaxExcessBar+' bar</b> (compartiments lents).</p>';
+    // --- Détail des compartiments au départ (repliable, fermé par défaut)
+    {
+      const eqSurf = (1.01325 - 0.0627) * 0.79;
+      let th = '<details id="tissueDetails"'+(tissueWasOpen?' open':'')+' style="margin-top:10px"><summary style="cursor:pointer;color:var(--accent)">Saturation N2/He des 16 compartiments au départ</summary>';
+      th += '<table style="margin-top:8px"><tr><th>Comp.</th><th>Demi-vie N2</th><th>PN2 (bar)</th><th>PHe (bar)</th><th>Total (bar)</th><th>% de l’équilibre surface</th></tr>';
+      (p.tissuesAtStartBar || []).forEach((pair, i) => {
+        const tot = pair[0] + pair[1];
+        th += '<tr><td>'+(i+1)+'</td><td>'+HALF_TIMES_N2[i]+' min</td><td>'+pair[0].toFixed(3)+'</td><td>'+pair[1].toFixed(3)+'</td><td><b>'+tot.toFixed(3)+'</b></td><td>'+Math.round(tot/eqSurf*100)+' %</td></tr>';
+      });
+      th += '</table><p class="hint">Équilibre de surface à l’air ≈ '+eqSurf.toFixed(3)+' bar de PN2 (100 %). Les compartiments lents conservent l’azote résiduel des plongées précédentes.</p></details>';
+      html += th;
+    }
+    if (p.suggested){
+      const s = p.suggested;
+      html += '<div class="suggested" style="margin-top:12px"><h3>Plan ajusté conseillé : '+s.depth+' m, fond '+s.bottomMin+' min</h3>'+
+        '<div>'+s.reason+'</div>'+
+        (s.result ? '<div style="margin-top:6px">Runtime '+s.result.totalRuntimeMin.toFixed(1)+' min · TTS '+s.result.ttsMandatoryMin.toFixed(1)+' min · '+
+          (s.result.stopsDisplay.length ? fmtStops(s.result.stopsDisplay) : 'aucun palier (NoDeco'+(s.result.safetyStopMin ? ', sécurité '+s.result.safetyStopMin+' min à 5 m':'')+')')+'</div>' : '')+
+        '</div>';
+    }
+    $('results').innerHTML = html;
+
+    // --- Gaz : risques spécifiques
+    {
+      const gm = p.gas.metrics;
+      let gh = '<p><b>'+(p.gas.bottomGas?p.gas.bottomGas.name:'?')+'</b> — PpO₂ fond ≈ <b>'+gm.maxPpO2BottomBar.toFixed(2)+' bar</b> '+
+        '(MOD 1,4 = '+p.gas.mod14BarM+' m · MOD 1,6 = '+p.gas.mod16BarM+' m) · CNS plongée '+gm.cnsPercentDive.toFixed(0)+' % / jour ≈ '+p.gas.cnsPercentDayEstimate.toFixed(0)+' % · '+
+        'OTU jour ≈ '+p.gas.otuDayEstimate.toFixed(0)+' · END ≈ '+p.gas.endM+' m · densité fond ≈ '+p.gas.densityAtMaxDepthGPerL.toFixed(1)+' g/L</p>';
+      for (const rsk of p.gas.risks) {
+        const cls = rsk.level === 'erreur' ? 'erreur' : rsk.level === 'attention' ? 'attention' : 'info';
+        gh += '<div class="alert '+cls+'"><b>'+rsk.title+'</b> — '+rsk.detail+'</div>';
+      }
+      $('gasResults').innerHTML = gh;
+    }
+
+    // --- Risque
+    const rk = p.risk, pol = p.policy;
+    const color = rk.level==='faible' ? 'var(--ok)' : rk.level==='modere' ? 'var(--warn)' : 'var(--err)';
+    let rh = '<div>Risque froid/fatigue : <span class="badge b-'+rk.level+'">'+rk.levelLabel+'</span> &nbsp;<b>'+rk.score+'/100</b> '+
+      '<span class="hint">(heuristique — pas une probabilité d’accident)</span></div>';
+    rh += '<div class="barwrap"><div class="bar" style="width:'+Math.min(100,rk.score)+'%;background:'+color+'"></div></div>';
+    rh += '<table><tr><th>Facteur</th><th style="text-align:right">Points</th></tr>';
+    for (const b of rk.breakdown) if (b.points) rh += '<tr><td>'+b.label+'</td><td class="pts">+'+b.points+'</td></tr>';
+    rh += '<tr><td><b>Total</b> (fatigue '+rk.fatiguePts+' · froid '+rk.coldPts+' · effort '+rk.effortPts+' · contexte '+rk.contextPts+')</td><td class="pts">'+rk.score+'</td></tr></table>';
+    for (const f of rk.redFlags) rh += '<div class="alert erreur">⚑ '+f+'</div>';
+    rh += '<p class="hint"><b>Politique appliquée :</b> TTS max '+pol.ttsCap+' min · marge NDL '+pol.ndlMargin+' min · déco '+(pol.decoAllowed?'autorisée':'<b>déconseillée</b>')+
+      ' · profondeur conseillée ≤ '+pol.depthCapM+' m'+(pol.depthReductionM?' (−'+pol.depthReductionM+' m)':'')+
+      (pol.extraSiMin?' · SI conseillé +' +pol.extraSiMin+' min':'')+(pol.cancel?' · <b>ANNULER</b>':'')+'</p>';
+    rh += '<details><summary>Check-list froid MADECO §6.5</summary><ul>'+
+      '<li>Le matériel est-il adapté (vêtement, gants, détendeurs) ? Protection déclarée : '+($('suit').selectedOptions[0].textContent)+'.</li>'+
+      '<li>Combien de temps puis-je plonger confortablement ? Runtime prévu : '+r.totalRuntimeMin.toFixed(0)+' min, dont '+r.stopsDisplay.reduce((s,x)=>s+x[1],0)+' min de paliers en eau froide.</li>'+
+      '<li>Comment signaler l’inconfort efficacement pendant la plongée ? (signe convenu au briefing)</li>'+
+      '<li>Est-il acceptable de réaliser des paliers ? '+(p.isDeco ? 'Ce plan impose '+r.stopsMandatory.reduce((s,x)=>s+x[1],0)+' min de paliers obligatoires.' : 'Non requis ici (NoDeco).')+'</li>'+
+      '<li>Ayant eu froid lors de la plongée précédente, est-il raisonnable de réaliser la plongée suivante ? '+( $('coldPrev').checked || $('coldSeverePrev').checked ? '<b>Réponse du planificateur : prudence — plongée successive froide signalée.</b>' : 'Aucun froid signalé à la plongée précédente.')+'</li></ul></details>';
+    $('riskResults').innerHTML = rh;
+
+    // --- Alertes
+    $('alertResults').innerHTML = p.alerts.length
+      ? p.alerts.map(a => '<div class="alert '+a.severity+'"><span class="ref">['+a.ref+']</span> '+a.message+'</div>').join('')
+      : '<div class="alert info">Aucune alerte LIFRAS sur ce plan.</div>';
+  }
+
+  // Délégation : les segments/plongées précédentes peuvent être ajoutés après
+  // le chargement. Un listener attaché par querySelectorAll au démarrage ne
+  // recevrait pas leurs événements et laisserait les résultats périmés.
+  document.addEventListener('input', (event) => {
+    if (event.target && event.target.matches('input,select')) refresh();
+  });
+  ['mode','gas','decoGas','suit','effort'].forEach(id => $(id).addEventListener('change', refresh));
+
+  // --- PWA : installation Android + hors-ligne (HTTPS requis, ignoré en file://) ---
+  let deferredInstall = null;
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstall = e;
+    $('installWrap').style.display = '';
+  });
+  $('installBtn').addEventListener('click', async () => {
+    if (!deferredInstall) return;
+    deferredInstall.prompt();
+    try { await deferredInstall.userChoice; } catch (_) {}
+    deferredInstall = null;
+    $('installWrap').style.display = 'none';
+  });
+  window.addEventListener('appinstalled', () => { $('installWrap').style.display = 'none'; });
+  if ('serviceWorker' in navigator && /^https?:$/.test(window.location.protocol)) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+
+  // État initial vierge : neutralise aussi une éventuelle restauration des
+  // valeurs de formulaire par le navigateur lors d'un rechargement.
+  $('divesToday').value = 0;
+  $('decoToday').value = 0;
+  $('hoursYesterday').value = '';
+  $('siSinceLast').value = '';
+  refresh();
+})();
+</script>
+</body>
+</html>

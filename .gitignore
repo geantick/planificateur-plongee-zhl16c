@@ -1,0 +1,10 @@
+# Dépendances et artefacts de build (jamais versionnés)
+node_modules/
+dist/
+build/
+__pycache__/
+.gradle/
+local.properties
+*.apk
+*.exe
+.DS_Store
